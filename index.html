@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Rock ✊ Paper ✋ Scissors ✂️ - Emoji Game</title>
+  <style>
+    body{
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      margin:0;
+      background: linear-gradient(180deg,#fefefe,#f0f7ff);
+      color:#111;
+      gap:20px;
+      flex-direction:column;
+      padding:24px;
+    }
+    .card{
+      width:100%;
+      max-width:520px;
+      background:white;
+      border-radius:16px;
+      box-shadow:0 8px 30px rgba(20,40,80,0.08);
+      padding:20px;
+      text-align:center;
+    }
+    h1{ margin:0 0 8px; font-size:20px;}
+    p.lead{ margin:0 0 16px; color:#444;}
+    .choices{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      margin-bottom:16px;
+    }
+    button.choice{
+      font-size:20px;
+      padding:12px 18px;
+      border-radius:12px;
+      border:1px solid #e6e9ef;
+      background:linear-gradient(180deg,#fff,#fafcff);
+      cursor:pointer;
+      min-width:120px;
+      box-shadow:0 4px 10px rgba(20,40,80,0.04);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+    button.choice:hover{ transform:translateY(-4px); box-shadow:0 10px 30px rgba(20,40,80,0.08); }
+    .result{
+      margin-top:8px;
+      font-weight:600;
+      min-height:36px;
+    }
+    .scoreboard{
+      display:flex;
+      justify-content:space-around;
+      margin-top:12px;
+      gap:12px;
+    }
+    .score{
+      background:#f7f9ff;
+      padding:8px 12px;
+      border-radius:10px;
+      min-width:110px;
+    }
+    .small{ font-size:13px; color:#666; margin-bottom:4px;}
+    .big{ font-size:18px; font-weight:700; }
+    .reset{
+      margin-top:14px;
+      background:none;
+      border:0;
+      color:#2b6ef6;
+      cursor:pointer;
+      font-weight:600;
+      text-decoration:underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="application" aria-label="Rock Paper Scissors game">
+    <h1>Rock ✊ Paper ✋ Scissors ✂️</h1>
+    <p class="lead">Choose an emoji to play against the computer</p>
+
+    <div class="choices" aria-hidden="false">
+      <button class="choice" data-choice="rock" aria-label="Rock button">✊ Rock</button>
+      <button class="choice" data-choice="paper" aria-label="Paper button">✋ Paper</button>
+      <button class="choice" data-choice="scissors" aria-label="Scissors button">✂️ Scissors</button>
+    </div>
+
+    <div class="result" id="result" aria-live="polite"></div>
+
+    <div class="scoreboard">
+      <div class="score">
+        <div class="small">You</div>
+        <div class="big" id="playerScore">0</div>
+      </div>
+      <div class="score">
+        <div class="small">Computer</div>
+        <div class="big" id="computerScore">0</div>
+      </div>
+    </div>
+
+    <button class="reset" id="resetBtn">Reset Score</button>
+  </div>
+
+  <script>
+    // emoji map and choices
+    const emoji = { rock: '✊', paper: '✋', scissors: '✂️' };
+    const choices = ['rock','paper','scissors'];
+
+    // DOM
+    const buttons = document.querySelectorAll('button.choice');
+    const resultDiv = document.getElementById('result');
+    const playerScoreEl = document.getElementById('playerScore');
+    const computerScoreEl = document.getElementById('computerScore');
+    const resetBtn = document.getElementById('resetBtn');
+
+    let playerScore = 0;
+    let computerScore = 0;
+
+    // game logic
+    function getComputerChoice(){
+      const i = Math.floor(Math.random()*3);
+      return choices[i];
+    }
+
+    function decideWinner(player, computer){
+      if(player === computer) return 'tie';
+      if(
+        (player === 'rock' && computer === 'scissors') ||
+        (player === 'paper' && computer === 'rock') ||
+        (player === 'scissors' && computer === 'paper')
+      ) return 'player';
+      return 'computer';
+    }
+
+    function playRound(playerChoice){
+      const computerChoice = getComputerChoice();
+      const winner = decideWinner(playerChoice, computerChoice);
+
+      // build friendly message with emojis
+      const left = `${emoji[playerChoice]} ${capitalize(playerChoice)}`;
+      const right = `${emoji[computerChoice]} ${capitalize(computerChoice)}`;
+      let message = `${left}  vs  ${right}\n`;
+
+      if(winner === 'tie'){
+        message += "It's a tie!";
+      } else if(winner === 'player'){
+        message += "You win! 🎉";
+        playerScore++;
+      } else {
+        message += "Computer wins 🤖";
+        computerScore++;
+      }
+
+      // Update UI
+      resultDiv.textContent = message;
+      playerScoreEl.textContent = playerScore;
+      computerScoreEl.textContent = computerScore;
+    }
+
+    function capitalize(s){ return s[0].toUpperCase() + s.slice(1); }
+
+    // attach events
+    buttons.forEach(btn=>{
+      btn.addEventListener('click', () => {
+        const choice = btn.dataset.choice;
+        playRound(choice);
+      });
+    });
+
+    resetBtn.addEventListener('click', () => {
+      playerScore = 0; computerScore = 0;
+      playerScoreEl.textContent = '0';
+      computerScoreEl.textContent = '0';
+      resultDiv.textContent = '';
+    });
+
+    // keyboard accessibility: 1 = rock, 2 = paper, 3 = scissors
+    window.addEventListener('keydown', (e) => {
+      if(e.key === '1') playRound('rock');
+      if(e.key === '2') playRound('paper');
+      if(e.key === '3') playRound('scissors');
+    });
+  </script>
+</body>
+</html>
